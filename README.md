@@ -29,6 +29,7 @@ npm run dev         # http://localhost:5173 (STEMS_ISOLATE=0 npm run dev to test
 npm test            # Vitest suites (synthetic songs with ground truth)
 npm run build       # static site in dist/; any static host works, GitHub Pages included
 npm run build:wasm  # rebuild the SIMD FFT from assembly/fft.ts
+npm run yt -- "<YouTube link>"  # local only: YouTube to MP3 with your own yt-dlp and ffmpeg
 ```
 
 ## How it works
@@ -41,6 +42,8 @@ src/engine/   pure DSP: fft, wasm-fft, dsp, beats, features, structure, similari
               seam, loops, planner, splicer, stemengine, separate, htdemucs, render, share, demo
 src/audio/    Web Audio glue: AudioWorklet, analysis + separation workers, Player, IndexedDB cache
 src/lyrics/   LRC parsing, LRCLIB search, ID3 song names, synced-line lookup, lyric-aligned loop ranking
+src/sources/  pasted links: direct audio, YouTube (local MP3 only), Spotify (lyrics page only)
+src/spotify/  Spotify lyrics page: embedded player clock and synced lyrics, no engine
 src/ui/       page controller, song-map visualiser, styles
 public/       PWA manifest, service worker, icons, hosting headers
 tests/        Vitest suites
@@ -48,7 +51,10 @@ tests/        Vitest suites
 
 ## Spotify and YouTube
 
-stems needs the song's actual audio to find seams and split stems. Spotify and YouTube only play audio inside their own players and never hand the samples to other apps, so songs from them can't be used directly. Use an audio file you have.
+stems needs a song's actual audio to find seams and split stems, so it only works on audio you have as a file.
+
+- **YouTube:** paste a YouTube link and stems shows a command to make an MP3 on your own computer. It never downloads from YouTube itself, and there is no hosted downloader. With [yt-dlp](https://github.com/yt-dlp/yt-dlp) and ffmpeg installed, run `npm run yt -- "<YouTube link>"` in this project; the MP3 lands in `downloads/` with the video's title and artist as tags, so lyrics are found for it. Add that file to stems. Only download what you have the right to.
+- **Spotify:** paste a Spotify song link and stems opens its Spotify lyrics page: Spotify's own player with synced lyrics from LRCLIB following it (tap a line to jump there, nudge the timing if needed). Spotify audio never reaches the stem engine. The lyrics page loads none of the engine, and the app refuses to download from Spotify hosts. If the same song is already in your library as a file, the page links to it so you can play it forever with stems.
 
 ## Third-party code
 

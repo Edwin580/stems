@@ -60,13 +60,21 @@ function decodeId3Text(body: Uint8Array): string {
  * title-artist, so it stays one string (search handles either order).
  */
 export function infoFromFileName(name: string): SongInfo {
-  const title = name.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ')
+  const base = name.replace(/\.[a-z0-9]{2,5}$/i, '')
+    // yt-dlp's default "Title [videoId]" suffix.
+    .replace(/\s*\[[A-Za-z0-9_-]{11}\]$/, '')
+    .replace(/_/g, ' ');
+  return { artist: '', title: cleanTitle(base) };
+}
+
+/** Drop video-site extras such as "(Official Video)" or "[Lyrics]", and bitrate tags. */
+export function cleanTitle(title: string): string {
+  return title
     .replace(/[([](official|lyrics?|audio|video|hd|hq|visuali[sz]er|music video)[^)\]]*[)\]]/gi, '')
     .replace(/\b\d{2,3}\s?k(bps)?\b/gi, '')
     .replace(/\s+([-–—])\s+/g, ' $1 ')
     .replace(/\s+/g, ' ')
     .trim();
-  return { artist: '', title };
 }
 
 /** Title and artist for a file: tags first, file name for anything missing. */
@@ -74,7 +82,8 @@ export async function songInfo(file: File): Promise<SongInfo> {
   const fromName = infoFromFileName(file.name);
   let tags: Partial<SongInfo> = {};
   try { tags = readId3(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer())); } catch { /* unreadable */ }
-  return { title: tags.title || fromName.title, artist: tags.artist || '' };
+  // Tags on an MP3 made from a video often carry "(Official Video)" too.
+  return { title: (tags.title && cleanTitle(tags.title)) || fromName.title, artist: tags.artist || '' };
 }
 
 export interface LyricsResult {

@@ -130,6 +130,9 @@ footer { color: var(--sub); font-size: 13px; padding-top: 40px; padding-bottom: 
 #demo { display: inline-block; margin: 18px 0 0; }
 .url-form { margin-top: 10px; }
 #url-status { margin-top: 6px; min-height: 1.3em; }
+#url-status p { margin: 0 0 6px; }
+.yt-cmd { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.yt-cmd code { font-family: var(--mono); font-size: 12px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; overflow-wrap: anywhere; user-select: all; }
 /* Bottom tab bar: Library, Player. */
 .tabbar {
   position: fixed; z-index: 10; left: 0; right: 0; bottom: 0;
@@ -578,3 +581,11 @@ html.ios .lib li.swipe::after { z-index: 2; }
 .toast > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #toast-action { flex: none; min-height: 0; padding: 6px 8px; color: inherit; font-weight: 650; text-decoration: none; background: none; }
 @media (prefers-reduced-motion: reduce) { .toast, .lib li.swipe { transition: none; } }
+
+/* Spotify lyrics page (spotify.html) */
+a.brand { color: inherit; text-decoration: none; }
+.sp-library p { margin: 10px 0 4px; }
+.sp-library a { display: block; color: var(--accent); padding: 2px 0; }
+.sp-player { padding: 0; overflow: hidden; }
+.sp-player iframe { display: block; border: 0; }
+.spotify-page .lyrics { margin-top: 12px; }

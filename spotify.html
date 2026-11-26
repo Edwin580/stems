@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0f14" />
+    <meta name="description" content="Synced lyrics next to Spotify's player." />
+    <title>stems: Spotify lyrics</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/ui/style.css" />
+  </head>
+  <body class="spotify-page">
+    <header>
+      <a class="brand" href="./"><span class="logo" aria-hidden="true">∞</span> stems</a>
+    </header>
+
+    <main>
+      <section class="card notice">
+        Spotify plays in its own player here, with synced lyrics beside it. stems can't split, loop or save Spotify audio. To play this song forever with stems, open your own copy of it.
+        <div id="sp-library" class="sp-library hidden"></div>
+      </section>
+
+      <form id="sp-link-form" class="search url-form">
+        <input id="sp-link" type="url" inputmode="url" placeholder="Paste a Spotify song link" aria-label="Spotify song link" autocomplete="off" />
+        <button type="submit">Open</button>
+      </form>
+      <div id="sp-status" class="sub" role="status"></div>
+
+      <section class="card sp-player">
+        <div id="sp-embed"></div>
+      </section>
+
+      <section class="card">
+        <form id="sp-lyr-form" class="search">
+          <input id="sp-lyr-q" type="search" placeholder="Song and artist" aria-label="Search lyrics" autocomplete="off" />
+          <button type="submit">Find lyrics</button>
+        </form>
+        <div class="lyr-head">
+          <span id="sp-lyr-source" class="sub"></span>
+          <span class="lyr-timing" aria-label="Lyrics timing">
+            <button id="sp-earlier" type="button" title="Lyrics earlier">-</button>
+            <span id="sp-offset" class="sub">0.0 s</span>
+            <button id="sp-later" type="button" title="Lyrics later">+</button>
+          </span>
+        </div>
+        <ol id="sp-results" class="results"></ol>
+        <div id="sp-lyrics" class="lyrics"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/spotify/page.ts"></script>
+  </body>
+</html>

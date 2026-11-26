@@ -6,6 +6,7 @@
  */
 import { songInfo, type SongInfo } from '../lyrics/search';
 import { hashBytes } from './cache';
+import { assertNotSpotify, youtubeId } from '../sources/links';
 
 export interface LibrarySong {
   id: string;
@@ -123,6 +124,9 @@ export function directAudioUrl(input: string): string {
 export async function fetchAudioFile(input: string, onProgress?: (f: number) => void, fetchFn: typeof fetch = fetch, nameHint?: string): Promise<File> {
   let url: string;
   try { url = directAudioUrl(input); } catch { throw new Error('That is not a valid link.'); }
+  // Spotify audio must never reach the engine; YouTube is converted locally, never downloaded here.
+  assertNotSpotify(url);
+  if (youtubeId(url)) throw new Error("stems doesn't download from YouTube. Make an MP3 on your own computer with npm run yt, then open the file.");
   let res: Response;
   try {
     res = await fetchFn(url);

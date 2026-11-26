@@ -6,6 +6,7 @@ import { addSong, fetchAudioFile, listSongs, matchSongs, removeSong, songFile, t
 import { encodeMp3InWorker } from '../audio/mp3-client';
 import { DEFAULT_MODEL_URL, Player, sharedMemory } from '../audio/player';
 import type { Spatial8DSpeed } from '../audio/spatial';
+import { classifyLink } from '../sources/links';
 import { synthSong } from '../engine/demo';
 import type { LoopCandidate } from '../engine/loops';
 import { encodeWav } from '../engine/render';
@@ -1196,6 +1197,21 @@ $<HTMLFormElement>('url-form').addEventListener('submit', async (e) => {
   const input = $<HTMLInputElement>('url');
   const status = $('url-status');
   if (!input.value.trim()) return;
+  status.textContent = '';
+  const link = classifyLink(input.value);
+  if (link.kind === 'spotify') {
+    // Spotify plays in its own player on the lyrics page; its audio never comes here.
+    location.href = `./spotify.html?track=${link.id}`;
+    return;
+  }
+  if (link.kind === 'spotify-other') {
+    status.textContent = `That Spotify ${link.what} link isn't a single song. Paste a song link (open.spotify.com/track/...).`;
+    return;
+  }
+  if (link.kind === 'youtube') {
+    showYoutubeHelp(status, link.url);
+    return;
+  }
   status.textContent = 'Downloading';
   try {
     const f = await fetchAudioFile(input.value, (fr) => { status.textContent = `Downloading ${Math.round(fr * 100)}%`; });
@@ -1207,12 +1223,38 @@ $<HTMLFormElement>('url-form').addEventListener('submit', async (e) => {
   }
 });
 
+/**
+ * YouTube links: stems never downloads them. It shows the command that makes
+ * an MP3 on the person's own computer (scripts/yt-mp3.mjs), to open after.
+ */
+function showYoutubeHelp(status: HTMLElement, url: string) {
+  const cmd = `npm run yt -- "${url}"`;
+  status.replaceChildren();
+  const p = document.createElement('p');
+  p.textContent = "stems doesn't download from YouTube. Make an MP3 on your own computer, in a copy of the stems project with yt-dlp and ffmpeg installed, then add the file here:";
+  const row = document.createElement('div');
+  row.className = 'yt-cmd';
+  const code = document.createElement('code');
+  code.textContent = cmd;
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy';
+  copy.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(cmd); copy.textContent = 'Copied'; } catch { copy.textContent = 'Select and copy'; }
+  });
+  row.append(code, copy);
+  status.append(p, row);
+}
+
 // Files shared to stems from the system Share menu (installed app, see public/sw.js).
 if (new URLSearchParams(location.search).has('shared')) {
   history.replaceState(null, '', location.pathname);
   void takeSharedFiles().then((fs) => { if (fs.length) void addFiles(fs); });
 }
-void renderLibrary();
+// ./?song=<library id> opens that song (the Spotify lyrics page links here for songs you have as files).
+const songParam = new URLSearchParams(location.search).get('song');
+if (songParam) history.replaceState(null, '', location.pathname);
+void renderLibrary().then(() => { if (songParam && librarySongs.some((s) => s.id === songParam)) void openSong(songParam); });
 
 $('clear-cache').addEventListener('click', async () => {
   await clearCache();

@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:wasm": "node scripts/build-wasm.mjs"
+    "build:wasm": "node scripts/build-wasm.mjs",
+    "yt": "node scripts/yt-mp3.mjs"
   },
   "devDependencies": {
     "assemblyscript": "0.27.31",

@@ -7,7 +7,7 @@
 //    Pages): unless the page has stored the opt-out marker below, same-origin
 //    responses get COOP/COEP/CORP headers, unlocking SharedArrayBuffer and
 //    multi-threaded WASM. See src/ui/isolation.ts.
-const CACHE = 'stems-shell-v5';
+const CACHE = 'stems-shell-v6';
 const SCOPE = new URL(self.registration.scope);
 const COI_CACHE = 'stems-coi';
 const COI_MARKER = new URL('./__coi-off', SCOPE).href;
@@ -23,9 +23,13 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith('stems-shell-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
-/** Copy a response, adding cross-origin isolation headers. */
-function isolate(res) {
-  if (!coiOn || !res || res.status === 0 || res.type === 'opaqueredirect') return res;
+// The Spotify lyrics page embeds Spotify's player, which isolation would block.
+// It never loads the engine, so it doesn't need shared memory.
+const NO_COI_PAGE = new URL('./spotify.html', SCOPE).pathname;
+
+/** Copy a response, adding cross-origin isolation headers (never for the Spotify page). */
+function isolate(res, path) {
+  if (!coiOn || !res || res.status === 0 || res.type === 'opaqueredirect' || path === NO_COI_PAGE) return res;
   const headers = new Headers(res.headers);
   headers.set('Cross-Origin-Opener-Policy', 'same-origin');
   headers.set('Cross-Origin-Embedder-Policy', 'require-corp');
@@ -67,8 +71,8 @@ self.addEventListener('fetch', (e) => {
         const copy = res.clone();
         caches.open(CACHE).then((c) => c.put(req, copy));
       }
-      return isolate(res);
-    }).catch(() => caches.match(req).then((r) => isolate(r)).then((r) => r || caches.match('./index.html').then(isolate))));
+      return isolate(res, url.pathname);
+    }).catch(() => caches.match(req).then((r) => isolate(r, url.pathname)).then((r) => r || caches.match('./index.html').then((r2) => isolate(r2)))));
     return;
   }
   e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
