@@ -132,7 +132,9 @@ describe('local YouTube to MP3 script', () => {
   it('runs on its own and never starts a server', () => {
     const src = readFileSync(resolve(__dirname, '../scripts/yt-mp3.mjs'), 'utf8');
     expect(src).not.toMatch(/createServer|from 'node:http'|from 'http'|express/);
-    expect(readFileSync(resolve(__dirname, '../src/ui/main.ts'), 'utf8')).not.toMatch(/yt-mp3|yt-dlp'/);
+    // The web app only shows the command; it never imports or runs the script.
+    const app = readFileSync(resolve(__dirname, '../src/ui/main.ts'), 'utf8');
+    expect(app).not.toMatch(/from\s+['"][^'"]*yt-mp3|import\(\s*['"][^'"]*yt-mp3|child_process/);
   });
 });
 
